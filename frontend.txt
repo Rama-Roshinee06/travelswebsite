@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Maatrava - Maternal & Child Health Companion</title>
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- React & ReactDOM CDN -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    
+    <!-- Babel for JSX -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    
+    <!-- Recharts for graphs -->
+    <script src="https://unpkg.com/recharts@2.5.0/dist/Recharts.js"></script>
+    
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background: linear-gradient(135deg, #FFF5E6 0%, #FFF9C4 50%, rgba(255, 179, 193, 0.2) 100%);
+            min-height: 100vh;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 1.5rem;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+            padding: 1.5rem;
+            transition: all 0.3s ease;
+        }
+        
+        .card:hover {
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #FF8FA8 0%, #FF6B8E 100%);
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 9999px;
+            font-weight: 500;
+            box-shadow: 0 2px 15px rgba(255, 107, 142, 0.3);
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+        }
+        
+        .btn-primary:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 20px rgba(255, 107, 142, 0.4);
+        }
+        
+        .btn-primary:active {
+            transform: scale(0.95);
+        }
+        
+        .btn-secondary {
+            background: white;
+            color: #FF6B8E;
+            padding: 0.75rem 1.5rem;
+            border-radius: 9999px;
+            font-weight: 500;
+            border: 2px solid #FFCDD8;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+        }
+        
+        .btn-secondary:hover {
+            background: #FFF5F7;
+        }
+        
+        .input-field {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border-radius: 1rem;
+            border: 2px solid #E5E5E5;
+            font-size: 1rem;
+            transition: all 0.2s ease;
+            background: white;
+        }
+        
+        .input-field:focus {
+            outline: none;
+            border-color: #FFB1C1;
+            box-shadow: 0 0 0 4px rgba(255, 177, 193, 0.1);
+        }
+        
+        .icon-wrapper {
+            width: 4rem;
+            height: 4rem;
+            border-radius: 9999px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #FF8FA8 0%, #FF6B8E 100%);
+            box-shadow: 0 2px 15px rgba(255, 107, 142, 0.3);
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 0.5rem;
+            background: #E5E5E5;
+            border-radius: 9999px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #FF8FA8 0%, #FF6B8E 100%);
+            transition: width 0.5s ease;
+        }
+        
+        .label-text {
+            color: #525252;
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+            display: block;
+            font-size: 0.875rem;
+        }
+        
+        .pastel-pink { background-color: #FFB3C1; }
+        .pastel-lavender { background-color: #E0BBE4; }
+        .pastel-mint { background-color: #D4F1D4; }
+        .pastel-blue { background-color: #B3D9FF; }
+        .pastel-yellow { background-color: #FFF9C4; }
+        .pastel-cream { background-color: #FFF5E6; }
+        
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: #FFB1C1;
+            border-radius: 4px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: #FF8FA8;
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        // ============================================
+        // ICON COMPONENTS (Lucide Icons)
+        // ============================================
+        const Icon = ({ name, size = 24, color = "currentColor", className = "" }) => {
+            useEffect(() => {
+                lucide.createIcons();
+            }, []);
+            
+            return React.createElement('i', {
+                'data-lucide': name,
+                className: className,
+                style: { width: size, height: size, color: color }
+            });
+        };
+
+        // ============================================
+        // WELCOME PAGE
+        // ============================================
+        const Welcome = ({ onNavigate }) => {
+            return (
+                <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '1rem' }}>
+                    <div style={{ maxWidth: '28rem', width: '100%' }}>
+                        {/* Logo and Title */}
+                        <div style={{ textAlign: 'center', marginBottom: '2rem' }}>
+                            <div className="icon-wrapper" style={{ margin: '0 auto 1.5rem', width: '5rem', height: '5rem' }}>
+                                <Icon name="baby" size={40} color="white" />
+                            </div>
+                            <h1 style={{ fontSize: '2.25rem', fontWeight: 'bold', color: '#262626', marginBottom: '0.5rem' }}>
+                                Welcome to Maatrava
+                            </h1>
+                            <p style={{ color: '#525252', fontSize: '1.125rem' }}>
+                                Your compassionate AI Maternal & Child Health companion
+                            </p>
+                        </div>
+
+                        {/* Main Card */}
+                        <div className="card" style={{ marginBottom: '1.5rem' }}>
+                            <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+                                <div style={{ display: 'flex', alignItems: 'flex-start', gap: '1rem' }}>
+                                    <div className="pastel-pink" style={{ width: '3rem', height: '3rem', borderRadius: '1rem', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                                        <Icon name="heart" size={24} color="#E84A6F" />
+                                    </div>
+                                    <div>
+                                        <h3 style={{ fontWeight: 600, color: '#262626', marginBottom: '0.25rem' }}>Track Growth</h3>
+                                        <p style={{ fontSize: '0.875rem', color: '#525252' }}>Monitor your baby's health milestones with WHO benchmarks</p>
+                                    </div>
+                                </div>
+
+                                <div style={{ display: 'flex', alignItems: 'flex-start', gap: '1rem' }}>
+                                    <div className="pastel-lavender" style={{ width: '3rem', height: '3rem', borderRadius: '1rem', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                                        <Icon name="trending-up" size={24} color="#9333EA" />
+                                    </div>
+                                    <div>
+                                        <h3 style={{ fontWeight: 600, color: '#262626', marginBottom: '0.25rem' }}>Smart Analytics</h3>
+                                        <p style={{ fontSize: '0.875rem', color: '#525252' }}>AI-powered insights and predictive health alerts</p>
+                                    </div>
+                                </div>
+
+                                <div style={{ display: 'flex', alignItems: 'flex-start', gap: '1rem' }}>
+                                    <div className="pastel-mint" style={{ width: '3rem', height: '3rem', borderRadius: '1rem', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                                        <Icon name="bell" size={24} color="#16A34A" />
+                                    </div>
+                                    <div>
+                                        <h3 style={{ fontWeight: 600, color: '#262626', marginBottom: '0.25rem' }}>Never Miss Vaccines</h3>
+                                        <p style={{ fontSize: '0.875rem', color: '#525252' }}>Automated reminders for immunizations and check-ups</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* Action Buttons */}
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+                            <button className="btn-primary" onClick={() => onNavigate('onboarding')}>
+                                Get Started
+                            </button>
+                            <button className="btn-secondary" onClick={() => onNavigate('dashboard')}>
+                                I already have an account
+                            </button>
+                        </div>
+
+                        {/* Footer Note */}
+                        <p style={{ textAlign: 'center', fontSize: '0.875rem', color: '#737373', marginTop: '1.5rem' }}>
+                            Don't have an account? <span style={{ color: '#FF6B8E', fontWeight: 500, cursor: 'pointer' }}>Create one</span>
+                        </p>
+                    </div>
+                </div>
+            );
+        };
+
+        // ============================================
+        // ONBOARDING FLOW
+        // ============================================
+        const OnboardingFlow = ({ onNavigate }) => {
+            const [currentStep, setCurrentStep] = useState(0);
+            const [formData, setFormData] = useState({
+                language: '',
+                parentName: '',
+                location: '',
+                babyName: '',
+                isFirstChild: null,
+                deliveryDate: '',
+            });
+
+            const languages = [
+                { code: 'en', name: 'English', native: 'English' },
+                { code: 'hi', name: 'Hindi', native: 'हिंदी' },
+                { code: 'ta', name: 'Tamil', native: 'தமிழ்' },
+                { code: 'te', name: 'Telugu', native: 'తెలుగు' },
+                { code: 'bn', name: 'Bengali', native: 'বাংলা' },
+                { code: 'mr', name: 'Marathi', native: 'मराठी' },
+            ];
+
+            const steps = [
+                { title: "Preferred Language", subtitle: "Choose your preferred language", field: 'language' },
+                { title: "What's your name?", subtitle: "Let's get to know you", field: 'parentName' },
+                { title: "Where are you from?", subtitle: "Your location helps us personalize care", field: 'location' },
+                { title: "What's your baby's name?", subtitle: "Tell us about your little one", field: 'babyName' },
+                { title: "Is this your first child?", subtitle: "This helps us provide better guidance", field: 'isFirstChild' },
+                { title: "How long has it been since delivery?", subtitle: "When was your baby born?", field: 'deliveryDate' }
+            ];
+
+            const handleNext = () => {
+                if (currentStep < steps.length - 1) {
+                    setCurrentStep(currentStep + 1);
+                } else {
+                    onNavigate('dashboard');
+                }
+            };
+
+            const handleBack = () => {
+                if (currentStep > 0) {
+                    setCurrentStep(currentStep - 1);
+                }
+            };
+
+            const updateFormData = (field, value) => {
+                setFormData(prev => ({ ...prev, [field]: value }));
+            };
+
+            return (
+                <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '1rem' }}>
+                    <div style={{ maxWidth: '28rem', width: '100%' }}>
+                        {/* Progress Indicator */}
+                        <div style={{ marginBottom: '2rem' }}>
+                            <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.5rem' }}>
+                                {steps.map((_, index) => (
+                                    <div 
+                                        key={index}
+                                        style={{
+                                            height: '0.5rem',
+                                            flex: 1,
+                                            borderRadius: '9999px',
+                                            margin: '0 0.25rem',
+                                            background: index <= currentStep ? '#FF8FA8' : '#E5E5E5',
+                                            transition: 'all 0.3s ease'
+                                        }}
+                                    />
+                                ))}
+                            </div>
+                            <p style={{ fontSize: '0.875rem', color: '#737373', textAlign: 'center' }}>
+                                Step {currentStep + 1} of {steps.length}
+                            </p>
+                        </div>
+
+                        {/* Main Card */}
+                        <div className="card" style={{ marginBottom: '1.5rem' }}>
+                            <div style={{ marginBottom: '1.5rem' }}>
+                                <h2 style={{ fontSize: '1.5rem', fontWeight: 'bold', color: '#262626', marginBottom: '0.5rem' }}>
+                                    {steps[currentStep].title}
+                                </h2>
+                                <p style={{ color: '#525252' }}>
+                                    {steps[currentStep].subtitle}
+                                </p>
+                            </div>
+
+                            {/* Step Content */}
+                            {currentStep === 0 && (
+                                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+                                    {languages.map(lang => (
+                                        <button
+                                            key={lang.code}
+                                            onClick={() => updateFormData('language', lang.code)}
+                                            style={{
+                                                width: '100%',
+                                                padding: '1rem',
+                                                borderRadius: '1rem',
+                                                border: `2px solid ${formData.language === lang.code ? '#FF8FA8' : '#E5E5E5'}`,
+                                                background: formData.language === lang.code ? '#FFF5F7' : 'white',
+                                                textAlign: 'left',
+                                                cursor: 'pointer',
+                                                transition: 'all 0.2s ease'
+                                            }}
+                                        >
+                                            <div style={{ fontWeight: 500, color: '#262626' }}>{lang.native}</div>
+                                            <div style={{ fontSize: '0.875rem', color: '#737373' }}>{lang.name}</div>
+                                        </button>
+                                    ))}
+                                </div>
+                            )}
+
+                            {currentStep === 1 && (
+                                <div>
+                                    <label className="label-text">Your name</label>
+                                    <input
+                                        type="text"
+                                        value={formData.parentName}
+                                        onChange={(e) => updateFormData('parentName', e.target.value)}
+                                        placeholder="Enter your name"
+                                        className="input-field"
+                                    />
+                                </div>
+                            )}
+
+                            {currentStep === 2 && (
+                                <div>
+                                    <label className="label-text">Location</label>
+                                    <input
+                                        type="text"
+                                        value={formData.location}
+                                        onChange={(e) => updateFormData('location', e.target.value)}
+                                        placeholder="City, State"
+                                        className="input-field"
+                                    />
+                                </div>
+                            )}
+
+                            {currentStep === 3 && (
+                                <div>
+                                    <label className="label-text">Baby's name</label>
+                                    <input
+                                        type="text"
+                                        value={formData.babyName}
+                                        onChange={(e) => updateFormData('babyName', e.target.value)}
+                                        placeholder="Enter baby's name"
+                                        className="input-field"
+                                    />
+                                </div>
+                            )}
+
+                            {currentStep === 4 && (
+                                <div style={{ display: 'flex', gap: '1rem' }}>
+                                    <button
+                                        onClick={() => updateFormData('isFirstChild', true)}
+                                        style={{
+                                            flex: 1,
+                                            padding: '1.5rem',
+                                            borderRadius: '1rem',
+                                            border: `2px solid ${formData.isFirstChild === true ? '#FF8FA8' : '#E5E5E5'}`,
+                                            background: formData.isFirstChild === true ? '#FFF5F7' : 'white',
+                                            cursor: 'pointer',
+                                            transition: 'all 0.2s ease'
+                                        }}
+                                    >
+                                        <div style={{ fontSize: '2.5rem', marginBottom: '0.5rem' }}>👶</div>
+                                        <div style={{ fontWeight: 500, color: '#262626' }}>Yes</div>
+                                    </button>
+                                    <button
+                                        onClick={() => updateFormData('isFirstChild', false)}
+                                        style={{
+                                            flex: 1,
+                                            padding: '1.5rem',
+                                            borderRadius: '1rem',
+                                            border: `2px solid ${formData.isFirstChild === false ? '#FF8FA8' : '#E5E5E5'}`,
+                                            background: formData.isFirstChild === false ? '#FFF5F7' : 'white',
+                                            cursor: 'pointer',
+                                            transition: 'all 0.2s ease'
+                                        }}
+                                    >
+                                        <div style={{ fontSize: '2.5rem', marginBottom: '0.5rem' }}>👨‍👩‍👧‍👦</div>
+                                        <div style={{ fontWeight: 500, color: '#262626' }}>No</div>
+                                    </button>
+                                </div>
+                            )}
+
+                            {currentStep === 5 && (
+                                <div>
+                                    <label className="label-text">Birth date</label>
+                                    <input
+                                        type="date"
+                                        value={formData.deliveryDate}
+                                        onChange={(e) => updateFormData('deliveryDate', e.target.value)}
+                                        className="input-field"
+                                    />
+                                </div>
+                            )}
+                        </div>
+
+                        {/* Navigation Buttons */}
+                        <div style={{ display: 'flex', gap: '0.75rem' }}>
+                            {currentStep > 0 && (
+                                <button 
+                                    onClick={handleBack}
+                                    className="btn-secondary"
+                                    style={{ width: 'auto', paddingLeft: '1.5rem', paddingRight: '1.5rem' }}
+                                >
+                                    <Icon name="chevron-left" size={20} style={{ marginRight: '0.25rem' }} />
+                                    Back
+                                </button>
+                            )}
+                            <button 
+                                onClick={handleNext}
+                                className="btn-primary"
+                                style={{ flex: 1 }}
+                            >
+                                {currentStep === steps.length - 1 ? 'Finish' : 'Next'}
+                                {currentStep < steps.length - 1 && <Icon name="chevron-right" size={20} style={{ marginLeft: '0.25rem' }} />}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        // ============================================
+        // DASHBOARD
+        // ============================================
+        const Dashboard = ({ onNavigate }) => {
+            const quickActions = [
+                { title: 'Growth Tracking', description: 'Log weight & height', icon: 'trending-up', color: 'pastel-pink', iconColor: '#E84A6F', page: 'growth' },
+                { title: 'Vaccines', description: 'Upcoming immunizations', icon: 'syringe', color: 'pastel-lavender', iconColor: '#9333EA', page: 'vaccines' },
+                { title: 'Feeding & Sleep', description: 'Daily routine logs', icon: 'moon', color: 'pastel-mint', iconColor: '#16A34A', page: 'feeding' },
+                { title: 'Health Report', description: 'Download PDF summary', icon: 'file-text', color: 'pastel-blue', iconColor: '#2563EB', page: 'report' }
+            ];
+
+            return (
+                <div style={{ minHeight: '100vh', paddingBottom: '6rem' }}>
+                    {/* Header */}
+                    <div style={{ 
+                        background: 'linear-gradient(135deg, #FF8FA8 0%, #FF6B8E 100%)', 
+                        color: 'white', 
+                        padding: '1.5rem', 
+                        borderBottomLeftRadius: '1.5rem', 
+                        borderBottomRightRadius: '1.5rem',
+                        boxShadow: '0 4px 20px rgba(255, 107, 142, 0.3)'
+                    }}>
+                        <div style={{ maxWidth: '64rem', margin: '0 auto' }}>
+                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
+                                <div>
+                                    <p style={{ color: 'rgba(255, 255, 255, 0.8)', fontSize: '0.875rem' }}>Welcome back,</p>
+                                    <h1 style={{ fontSize: '1.5rem', fontWeight: 'bold' }}>Sarah Johnson</h1>
+                                </div>
+                                <button style={{ width: '3rem', height: '3rem', borderRadius: '9999px', background: 'rgba(255, 255, 255, 0.2)', backdropFilter: 'blur(10px)', display: 'flex', alignItems: 'center', justifyContent: 'center', border: 'none', cursor: 'pointer' }}>
+                                    <Icon name="settings" size={24} color="white" />
+                                </button>
+                            </div>
+
+                            {/* Baby Info Card */}
+                            <div style={{ background: 'rgba(255, 255, 255, 0.1)', backdropFilter: 'blur(10px)', borderRadius: '1rem', padding: '1rem' }}>
+                                <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
+                                    <div style={{ width: '4rem', height: '4rem', borderRadius: '9999px', background: 'rgba(255, 255, 255, 0.2)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                                        <Icon name="baby" size={32} color="white" />
+                                    </div>
+                                    <div>
+                                        <h2 style={{ fontSize: '1.25rem', fontWeight: 600 }}>Baby Emma</h2>
+                                        <p style={{ color: 'rgba(255, 255, 255, 0.8)', fontSize: '0.875rem' }}>4 months old • Born Sept 15, 2025</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style={{ maxWidth: '64rem', margin: '0 auto', padding: '1.5rem' }}>
+                        {/* Quick Stats */}
+                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '1rem', marginBottom: '1.5rem' }}>
+                            <div className="card" style={{ textAlign: 'center' }}>
+                                <div style={{ fontSize: '1.5rem', fontWeight: 'bold', color: '#FF6B8E' }}>6.2kg</div>
+                                <div style={{ fontSize: '0.75rem', color: '#525252', marginTop: '0.25rem' }}>Current Weight</div>
+                            </div>
+                            <div className="card" style={{ textAlign: 'center' }}>
+                                <div style={{ fontSize: '1.5rem', fontWeight: 'bold', color: '#9333EA' }}>62cm</div>
+                                <div style={{ fontSize: '0.75rem', color: '#525252', marginTop: '0.25rem' }}>Current Height</div>
+                            </div>
+                            <div className="card" style={{ textAlign: 'center' }}>
+                                <div style={{ fontSize: '1.5rem', fontWeight: 'bold', color: '#16A34A' }}>95%</div>
+                                <div style={{ fontSize: '0.75rem', color: '#525252', marginTop: '0.25rem' }}>WHO Percentile</div>
+                            </div>
+                        </div>
+
+                        {/* Quick Actions */}
+                        <div style={{ marginBottom: '1.5rem' }}>
+                            <h3 style={{ fontSize: '1.125rem', fontWeight: 600, color: '#262626', marginBottom: '1rem' }}>Quick Actions</h3>
+                            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '1rem' }}>
+                                {quickActions.map((action, index) => (
+                                    <button
+                                        key={index}
+                                        onClick={() => onNavigate(action.page)}
+                                        className="card"
+                                        style={{ textAlign: 'left', cursor: 'pointer', border: 'none', transition: 'transform 0.2s ease' }}
+                                        onMouseEnter={(e) => e.currentTarget.style.transform = 'scale(1.05)'}
+                                        onMouseLeave={(e) => e.currentTarget.style.transform = 'scale(1)'}
+                                    >
+                                        <div className={action.color} style={{ width: '3rem', height: '3rem', borderRadius: '1rem', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '0.75rem' }}>
+                                            <Icon name={action.icon} size={24} color={action.iconColor} />
+                                        </div>
+                                        <h4 style={{ fontWeight: 600, color: '#262626', marginBottom: '0.25rem' }}>{action.title}</h4>
+                                        <p style={{ fontSize: '0.875rem', color: '#525252' }}>{action.description}</p>
+                                    </button>
+                                ))}
+                            </div>
+                        </div>
+
+                        {/* Upcoming Reminders */}
+                        <div className="card" style={{ marginBottom: '1.5rem' }}>
+                            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1rem' }}>
+                                <h3 style={{ fontSize: '1.125rem', fontWeight: 600, color: '#262626' }}>Upcoming Reminders</h3>
+                                <Icon name="bell" size={20} color="#FF6B8E" />
+                            </div>
+                            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+                                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0.75rem', borderRadius: '0.75rem', background: '#FAFAFA' }}>
+                                    <div>
+                                        <div style={{ fontWeight: 500, color: '#262626' }}>3-month vaccination</div>
+                                        <div style={{ fontSize: '0.875rem', color: '#525252' }}>Feb 15, 2026</div>
+                                    </div>
+                                    <div style={{ padding: '0.25rem 0.75rem', borderRadius: '9999px', fontSize: '0.75rem', fontWeight: 500, background: '#E0BBE4', color: '#6B21A8' }}>
+                                        vaccine
+                                    </div>
+                                </div>
+                                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0.75rem', borderRadius: '0.75rem', background: '#FAFAFA' }}>
+                                    <div>
+                                        <div style={{ fontWeight: 500, color: '#262626' }}>Growth check-up</div>
+                                        <div style={{ fontSize: '0.875rem', color: '#525252' }}>Feb 20, 2026</div>
+                                    </div>
+                                    <div style={{ padding: '0.25rem 0.75rem', borderRadius: '9999px', fontSize: '0.75rem', fontWeight: 500, background: '#DBEAFE', color: '#1E40AF' }}>
+                                        checkup
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* Health Status */}
+                        <div className="card" style={{ background: 'linear-gradient(135deg, #ECFDF5 0%, #D1FAE5 100%)' }}>
+                            <div style={{ display: 'flex', alignItems: 'flex-start', gap: '1rem' }}>
+                                <div style={{ width: '3rem', height: '3rem', borderRadius: '9999px', background: '#D1FAE5', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                                    <Icon name="trending-up" size={24} color="#16A34A" />
+                                </div>
+                                <div>
+                                    <h3 style={{ fontWeight: 600, color: '#262626', marginBottom: '0.25rem' }}>Growth Status: Normal</h3>
+                                    <p style={{ fontSize: '0.875rem', color: '#525252' }}>
+                                        Emma's growth is following the expected trajectory according to WHO standards. Keep up the great work!
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* Bottom Navigation */}
+                    <div style={{ position: 'fixed', bottom: 0, left: 0, right: 0, background: 'white', borderTop: '1px solid #E5E5E5', boxShadow: '0 -4px 20px rgba(0, 0, 0, 0.1)' }}>
+                        <div style={{ maxWidth: '64rem', margin: '0 auto', display: 'flex', justifyContent: 'space-around', padding: '1rem' }}>
+                            <button style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.25rem', color: '#FF6B8E', background: 'none', border: 'none', cursor: 'pointer' }}>
+                                <Icon name="baby" size={24} />
+                                <span style={{ fontSize: '0.75rem', fontWeight: 500 }}>Home</span>
+                            </button>
+                            <button style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.25rem', color: '#A3A3A3', background: 'none', border: 'none', cursor: 'pointer' }}>
+                                <Icon name="trending-up" size={24} />
+                                <span style={{ fontSize: '0.75rem' }}>Growth</span>
+                            </button>
+                            <button style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.25rem', color: '#A3A3A3', background: 'none', border: 'none', cursor: 'pointer' }}>
+                                <Icon name="bell" size={24} />
+                                <span style={{ fontSize: '0.75rem' }}>Reminders</span>
+                            </button>
+                            <button style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.25rem', color: '#A3A3A3', background: 'none', border: 'none', cursor: 'pointer' }}>
+                                <Icon name="user" size={24} />
+                                <span style={{ fontSize: '0.75rem' }}>Profile</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        // ============================================
+        // GROWTH ENTRY PAGE
+        // ============================================
+        const GrowthEntry = ({ onNavigate }) => {
+            const [formData, setFormData] = useState({
+                date: new Date().toISOString().split('T')[0],
+                weight: '',
+                height: '',
+                notes: ''
+            });
+
+            const handleSubmit = (e) => {
+                e.preventDefault();
+                alert('Growth data saved successfully!');
+                onNavigate('dashboard');
+            };
+
+            return (
+                <div style={{ minHeight: '100vh', paddingBottom: '2rem' }}>
+                    {/* Header */}
+                    <div style={{ background: 'linear-gradient(135deg, #FF8FA8 0%, #FF6B8E 100%)', color: 'white', padding: '1.5rem', borderBottomLeftRadius: '1.5rem', borderBottomRightRadius: '1.5rem', boxShadow: '0 4px 20px rgba(255, 107, 142, 0.3)', marginBottom: '1.5rem' }}>
+                        <div style={{ maxWidth: '64rem', margin: '0 auto' }}>
+                            <button 
+                                onClick={() => onNavigate('dashboard')}
+                                style={{ display: 'flex', alignItems: 'center', color: 'white', marginBottom: '1rem', background: 'none', border: 'none', cursor: 'pointer' }}
+                            >
+                                <Icon name="chevron-left" size={24} style={{ marginRight: '0.25rem' }} />
+                                <span>Back</span>
+                            </button>
+                            <h1 style={{ fontSize: '1.5rem', fontWeight: 'bold' }}>Growth Tracking</h1>
+                            <p style={{ color: 'rgba(255, 255, 255, 0.8)', fontSize: '0.875rem', marginTop: '0.25rem' }}>Log your baby's measurements</p>
+                        </div>
+                    </div>
+
+                    <div style={{ maxWidth: '64rem', margin: '0 auto', padding: '0 1.5rem' }}>
+                        <form onSubmit={handleSubmit}>
+                            <div className="card" style={{ marginBottom: '1.5rem' }}>
+                                <h2 style={{ fontSize: '1.25rem', fontWeight: 600, color: '#262626', marginBottom: '1rem' }}>Measurement Details</h2>
+                                
+                                <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+                                    <div>
+                                        <label className="label-text">Date</label>
+                                        <input
+                                            type="date"
+                                            value={formData.date}
+                                            onChange={(e) => setFormData({...formData, date: e.target.value})}
+                                            className="input-field"
+                                            required
+                                        />
+                                    </div>
+
+                                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '1rem' }}>
+                                        <div>
+                                            <label className="label-text">Weight (kg)</label>
+                                            <div style={{ position: 'relative' }}>
+                                                <input
+                                                    type="number"
+                                                    step="0.01"
+                                                    value={formData.weight}
+                                                    onChange={(e) => setFormData({...formData, weight: e.target.value})}
+                                                    placeholder="6.2"
+                                                    className="input-field"
+                                                    style={{ paddingRight: '3rem' }}
+                                                    required
+                                                />
+                                                <span style={{ position: 'absolute', right: '1rem', top: '50%', transform: 'translateY(-50%)', color: '#737373', fontSize: '0.875rem' }}>
+                                                    kg
+                                                </span>
+                                            </div>
+                                        </div>
+
+                                        <div>
+                                            <label className="label-text">Height (cm)</label>
+                                            <div style={{ position: 'relative' }}>
+                                                <input
+                                                    type="number"
+                                                    step="0.1"
+                                                    value={formData.height}
+                                                    onChange={(e) => setFormData({...formData, height: e.target.value})}
+                                                    placeholder="62.0"
+                                                    className="input-field"
+                                                    style={{ paddingRight: '3rem' }}
+                                                    required
+                                                />
+                                                <span style={{ position: 'absolute', right: '1rem', top: '50%', transform: 'translateY(-50%)', color: '#737373', fontSize: '0.875rem' }}>
+                                                    cm
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div>
+                                        <label className="label-text">Notes <span style={{ color: '#A3A3A3' }}>(Optional)</span></label>
+                                        <textarea
+                                            value={formData.notes}
+                                            onChange={(e) => setFormData({...formData, notes: e.target.value})}
+                                            placeholder="Any observations or concerns..."
+                                            rows={3}
+                                            className="input-field"
+                                            style={{ resize: 'none' }}
+                                        />
+                                    </div>
+                                </div>
+                            </div>
+
+                            {/* WHO Reference Info */}
+                            <div className="card" style={{ background: 'linear-gradient(135deg, #EFF6FF 0%, #DBEAFE 100%)', marginBottom: '1.5rem' }}>
+                                <div style={{ display: 'flex', alignItems: 'flex-start', gap: '1rem' }}>
+                                    <div style={{ width: '3rem', height: '3rem', borderRadius: '9999px', background: '#DBEAFE', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                                        <Icon name="trending-up" size={24} color="#2563EB" />
+                                    </div>
+                                    <div>
+                                        <h3 style={{ fontWeight: 600, color: '#262626', marginBottom: '0.25rem' }}>WHO Growth Standards</h3>
+                                        <p style={{ fontSize: '0.875rem', color: '#525252' }}>
+                                            Your baby's measurements will be compared against WHO benchmarks to track healthy development.
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            {/* Submit Button */}
+                            <button type="submit" className="btn-primary">
+                                <Icon name="save" size={20} style={{ marginRight: '0.5rem' }} />
+                                Save Measurements
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            );
+        };
+
+        // ============================================
+        // MAIN APP ROUTER
+        // ============================================
+        const App = () => {
+            const [currentPage, setCurrentPage] = useState('welcome');
+
+            const renderPage = () => {
+                switch (currentPage) {
+                    case 'welcome':
+                        return <Welcome onNavigate={setCurrentPage} />;
+                    case 'onboarding':
+                        return <OnboardingFlow onNavigate={setCurrentPage} />;
+                    case 'dashboard':
+                        return <Dashboard onNavigate={setCurrentPage} />;
+                    case 'growth':
+                        return <GrowthEntry onNavigate={setCurrentPage} />;
+                    default:
+                        return <Welcome onNavigate={setCurrentPage} />;
+                }
+            };
+
+            useEffect(() => {
+                lucide.createIcons();
+            });
+
+            return renderPage();
+        };
+
+        // Render the app
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
