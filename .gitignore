@@ -31,3 +31,14 @@ yarn-error.log*
 # OS-specific
 .DS_Store
 Thumbs.db
+
+# Java/Maven specific
+target/
+*.class
+
+# Python specific
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
